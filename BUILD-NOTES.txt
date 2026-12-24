@@ -1,0 +1,156 @@
+NO FLY ZONE 2027 — by Captain Rick — BUILD NOTES, 2026-12-23
+v1.0 — compiled at Rick's order: "zip it, compile it, and let's see it."
+
+HER NAME AND LINES (Rick's words, carried verbatim)
+- Name: No Fly Zone 2027 — by Captain Rick. (Working title "Drone
+  Detector" gave way to her name; the job description still says
+  drone detector under it.)
+- His line: "Captain Rick's drone detector — the only one in the
+  world." — on her face and in the release copy.
+- His price (FINAL — corrected at his word after the first
+  build): $59 straight, all the way. Portable — $59 straight,
+  shared with the world. (The first build carried a lower
+  portable pitch with a dollar-off line; the Captain replaced
+  it with $59 straight, and that pitch and its line came out
+  everywhere — face, copy, notes, packages.) Fleet price line:
+  Tricorder $19.99, Ghost Detector $2.99, No Fly Zone 2027
+  $59 straight.
+- Her picture: the Captain Rick action figure on the SS Doober
+  bridge, Earth in the window (his file, JPEG 1179x1179, verified),
+  aboard as no-fly-zone-2027-cover.jpg in the panel and the
+  packages. His caption, verbatim: "the Captain looking out the
+  spaceship's window while the ship scans for drones."
+
+HER SHAPE (Rick's rulings, in the order he gave them)
+- STAND-ALONE first: her own folder, package, and screen. She is
+  NOT a Tricorder deck or option.
+- TRICORDER ADD-ON alongside: a second edition packaged as a
+  plug-in that stands BESIDE the Tricorder (the Stan Talks to
+  Ghost pattern), built from the same build by build_package.py.
+- ARCHITECTURE: the WarDragon pattern — Remote ID + WiFi/BLE
+  sensing + ADS-B fused to maps and alerts — on DragonSync
+  (Apache-2.0), the fusion brain we lawfully hold. The WarDragon
+  sniffer core (droneid-go, CEMAXECUTER LLC, closed/non-
+  commercial) stays OUT: never downloaded, not aboard.
+- STAN'S BRAIN rides in her: stanley-brain.js copied ONE WAY from
+  the Stan 1000 master, SHA-256 verified at build time. Stan is
+  her spokesman (serial 001); his learning folder never travels.
+- THE DONGLE EARS ARE OPTIONAL: the SDR/USB road is an add-on,
+  never a requirement; no dead panel for anyone without one.
+- THE DONGLE ATTACHMENT IS FREE (Rick's term, added after the
+  first build): the package carries a dongle/ folder with the
+  attachment — dongle_ears.py, the SDR-ear road lifted whole
+  out of the main program so it runs on its own — at no charge,
+  with the note on it, in the folder's README-DONGLE.txt and in
+  README.txt: "The attachment is free with the program; the
+  dongle hardware itself you buy from third-party sources —
+  we don't sell the hardware." It rides in the FULL package.
+
+HER CONSOLE — FOUR INSTRUMENTS, ONE WATCH (Rick's sum)
+1. RADAR SWEEP — canvas scope, 25 nm rings, rotating sweep, real
+   feed contacts plotted by the bearing/distance the feed reports.
+2. CHART MAP — works with the sweep: the same contacts plotted by
+   true position (home center, north up, 5 nm grid), drone
+   contacts under their aviation IDs. Radar finds them, the map
+   places them.
+3. WI-FI SNIFFER / SCANNER — her own instrument: the Python scan
+   (nmcli/iwlist/netsh) + the panel's Bluetooth Remote ID listen
+   feeding a SNIFFER CONTACTS list. With the DRONE-OR-PHONE
+   readout on every signal: "DRONE — Remote ID" (decoded ID +
+   position), "DRONE — DJI signature" (OUI 60:60:1F / DJI- name),
+   "DRONE — known maker fingerprint", or "PHONE / OTHER —
+   ordinary WiFi device."
+4. THE DRONE AVIATION IDENTIFICATION DATABASE — Remote ID
+   decoding that names each drone by its aviation ID: her Python
+   decoder + the panel decoder (same ASTM F3411 shapes), the
+   OpenDroneID core C library (Apache-2.0) aboard in
+   remote-id-core/ as the native decoder heart, and the FAA's
+   public lookup as a LINK per contact (https://uasdoc.faa.gov/,
+   verified live 2026-12-23 — links, not stored data).
+
+THE HUNT (full report: drone-detector-hunt-report-dec23.txt)
+- Samy Kamkar (github.com/samyk): SkyJack is a takeover tool with
+  NO license (GitHub API: license null, all rights reserved) —
+  REJECTED as code, kept as inspiration: the finding half of his
+  lesson (drones are found by their wireless fingerprints) is
+  what the clean projects below do lawfully, by listening.
+- Keeps compiled in / patterned, licenses verified from each
+  repo's own LICENSE file: OpenDroneID core-c + Android receiver
+  (Apache-2.0), dump3411 (MIT), Drone Mesh Mapper (MIT),
+  DragonSync (Apache-2.0), Aerodrome (MIT), RavenScope (MIT),
+  mainship (Apache-2.0); icons Tabler (MIT), Lucide (ISC),
+  game-icons.net (CC BY 3.0). GPL shelves (Sparrow-WiFi, Kismet,
+  tar1090, KrakenSDR) are PATTERN ONLY — no code taken.
+- ADS-B feed: adsb.lol open data (ODbL 1.0, no key, commercial
+  OK with attribution) — verified LIVE from this machine
+  (HTTP 200, real aircraft). Neither adsb.lol nor adsb.fi sends a
+  CORS header, so a browser may block the panel's read — the
+  panel says so plainly and the Python program reads it live.
+  airplanes.live answered 403 and is not used.
+
+PLATFORM TRUTH (on her face, never faked)
+- ADS-B via dongle: 100+ miles. Remote ID: short by design —
+  hundreds of meters, phone-class. WiFi/BLE sensing: hundreds of
+  meters, same physics.
+- Phone panel: scope, chart map, contacts, alerts, Stan, log,
+  internet-fed ADS-B. It CANNOT itself scan WiFi (no browser API
+  exists) or BLE (except Chrome's LE scan road, where her listen
+  button truly listens for service 0xFFFA). iPhone: no web road
+  to either — native apps are the road, and she says so.
+- Desktop/dongle road: the heavy ears — Python Wi-Fi scan,
+  dump1090 local ADS-B, node fusion, Remote ID decode.
+
+VERIFICATION (scoped — what was built, checked; 2026-12-23 ~20:41 UTC)
+- Python ADS-B report, LIVE: feed answered; 3 aircraft within
+  25 nm at run time (EJA417, EJA464, SKW5235 — counts move with
+  the sky; an earlier pass read 5). Types named from the aboard
+  table; unknown codes reported as broadcast (E55P).
+- Wi-Fi road on this VM: no nmcli/iwlist/netsh present — the
+  program said so plainly and counted nothing. (Road proven by
+  code path; the scan itself runs on machines that carry a tool.)
+- SDR road on this VM: no dongle, no tools, no dump1090 file —
+  reported plainly, three lines, nothing invented.
+- Remote ID decoder self-test: hand-built F3411 pack (Basic ID
+  "AARPOTECH-TEST-01" + Location at home coordinates, 90 deg,
+  10.0 m/s, 120 m) decoded back field-for-field — PASS. The
+  diagnostic re-runs this test on every invocation.
+- Classifier: 5/5 verdicts correct (Remote ID pack, DJI OUI,
+  DJI SSID, Parrot OUI, ordinary phone/home network).
+- Node fusion: a node detection fused into the picture at
+  0.63 nm with its road labeled — PASS.
+- CLI --decode on the same pack: names the ID + FAA link — PASS.
+- FAA lookup link: uasdoc.faa.gov fetched and read — answers,
+  carries the Remote ID (RID) OMB control on its face — PASS.
+- Build gates (build_package.py): py_compile on all three Python
+  files; node --check on every inline panel script in all three
+  editions; Stan brain SHA-256 match against the master.
+- Her own diagnostic (diagnostic.py): run after packaging; its
+  output rides in the delivery report.
+
+WHAT COULD NOT BE VERIFIED
+- The panel was not rendered in a live browser in this session;
+  its logic was verified by syntax gates and by the Python twin
+  of every road. The first true visual pass is Rick's look when
+  she stands up.
+- No real drone flew over the bench: Remote ID hearings are
+  proven by the decoder self-test, not by a live drone. The
+  Bluetooth listen road depends on the browser's LE scan API,
+  which this bench cannot exercise.
+
+PACKAGES (built by build_package.py; sizes in the delivery report)
+- no-fly-zone-2027-full.zip — the stand-alone program: panel,
+  Python program, diagnostic, build file, Stan's brain, the
+  decoder heart (remote-id-core/), the dongle attachment
+  (dongle/ — free with the program; the hardware is bought
+  from third-party sources, we don't sell it), cover, icons,
+  README, LICENSE, CREDITS, these notes. Readable source
+  throughout.
+- no-fly-zone-2027-demo.zip — the demo: panel + cover + icons +
+  demo README + LICENSE. NO BRAIN (house rule).
+- no-fly-zone-2027-tricorder-addon.zip — the add-on edition:
+  panel (add-on framing) + cover + icons + Stan's brain +
+  add-on README + LICENSE.
+- The hunt materials (139 MB) stay in materials/ in the build
+  folder — the quarry, not the cargo.
+
+— AARPOTECH, Dec 23, 2026.

@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>No Fly Zone 2027 — by Captain Rick</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --steel-hi: #6b7278; --steel: #43484d; --steel-lo: #26292d;
+        --well: #050807; --phosphor: #46ff7a; --cyan: #57e6ff;
+        --amber: #ffb62e; --red: #ff4038; --ink: #c8d2cc; --ink-dim: #7e8a83;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        font-family: "Share Tech Mono", ui-monospace, monospace;
+        color: var(--ink);
+        background:
+          radial-gradient(1200px 600px at 50% -10%, #232a26 0%, transparent 60%),
+          radial-gradient(900px 500px at 85% 110%, #1b201d 0%, transparent 55%),
+          repeating-linear-gradient(0deg, rgba(255,255,255,.014) 0 1px, transparent 1px 3px),
+          #0b0d0c;
+        min-height: 100vh; padding: 18px 12px 28px;
+      }
+      .chassis {
+        position: relative; max-width: 1060px; margin: 0 auto;
+        padding: 22px 20px 18px; border-radius: 10px;
+        background: linear-gradient(160deg, #565d63 0%, #3a3f44 34%, #2b2f33 68%, #3d4247 100%);
+        box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.55),
+          inset 2px 0 0 rgba(255,255,255,.12), inset -2px 0 0 rgba(0,0,0,.35),
+          0 24px 60px rgba(0,0,0,.75), 0 4px 14px rgba(0,0,0,.6);
+      }
+      .chassis::before {
+        content: ""; position: absolute; inset: 7px; border-radius: 6px;
+        border: 1px solid rgba(0,0,0,.55);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 1px 0 rgba(255,255,255,.14);
+        pointer-events: none;
+      }
+      .screw { position: absolute; width: 17px; height: 17px; border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #aab2b8, #5c6369 55%, #24272a 100%);
+        box-shadow: inset 0 -2px 3px rgba(0,0,0,.7), inset 0 1px 1px rgba(255,255,255,.6), 0 1px 2px rgba(0,0,0,.6); z-index: 3; }
+      .screw.tl { top: 10px; left: 10px; } .screw.tr { top: 10px; right: 10px; }
+      .screw.bl { bottom: 10px; left: 10px; } .screw.br { bottom: 10px; right: 10px; }
+      .plate { text-align: center; padding: 4px 8px 2px; }
+      .brand { font-family: "Orbitron", sans-serif; font-weight: 700; letter-spacing: .35em;
+        color: var(--ink-dim); font-size: 12px; text-transform: uppercase; }
+      h1 { font-family: "Orbitron", sans-serif; font-weight: 900; letter-spacing: .06em;
+        margin: 6px 0 2px; font-size: clamp(24px, 5.5vw, 44px); line-height: 1.1;
+        color: #e8f2ec; text-shadow: 0 0 18px rgba(70,255,122,.25), 0 2px 0 rgba(0,0,0,.6);
+        text-transform: uppercase; }
+      .byline { font-family: "Orbitron", sans-serif; font-weight: 700; letter-spacing: .25em;
+        color: var(--amber); font-size: clamp(12px, 2.5vw, 16px); text-transform: uppercase; margin-top: 2px; }
+      .sub { color: var(--ink-dim); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; margin-top: 4px; }
+      .status { display: flex; align-items: center; gap: 10px; justify-content: center;
+        margin: 14px auto 4px; color: var(--ink); font-size: 14px; letter-spacing: .08em; }
+      .lamp { width: 13px; height: 13px; border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #9fb3a8, #44514a 60%, #141a17 100%);
+        box-shadow: inset 0 -2px 3px rgba(0,0,0,.7), 0 0 0 2px rgba(0,0,0,.45); flex: none; }
+      .lamp.live { background: radial-gradient(circle at 35% 30%, #d8ffe2, var(--phosphor) 55%, #0d5c26 100%); box-shadow: 0 0 12px rgba(70,255,122,.8), 0 0 0 2px rgba(0,0,0,.45); }
+      .lamp.busy { background: radial-gradient(circle at 35% 30%, #fff3d0, var(--amber) 55%, #7a4d00 100%); box-shadow: 0 0 12px rgba(255,182,46,.8), 0 0 0 2px rgba(0,0,0,.45); }
+      .lamp.err  { background: radial-gradient(circle at 35% 30%, #ffd9d6, var(--red) 55%, #6e0f0b 100%); box-shadow: 0 0 12px rgba(255,64,56,.8), 0 0 0 2px rgba(0,0,0,.45); }
+      .cover { max-width: 420px; margin: 14px auto 0; text-align: center; }
+      .cover img { width: 100%; border-radius: 8px; border: 1px solid rgba(0,0,0,.8);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), 0 8px 24px rgba(0,0,0,.6); display: block; }
+      .cover figcaption { color: var(--ink-dim); font-size: 13px; line-height: 1.5; margin-top: 8px; font-style: italic; }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px auto 2px; max-width: 960px; }
+      .big-btn {
+        flex: 1 1 260px; max-width: 460px; min-height: 72px; padding: 14px 16px; cursor: pointer;
+        font-family: "Orbitron", sans-serif; font-weight: 900; letter-spacing: .1em;
+        font-size: clamp(17px, 3.8vw, 26px); text-transform: uppercase;
+        color: #06130a; background: linear-gradient(180deg, #8dffb0 0%, var(--phosphor) 45%, #22c653 100%);
+        border: 2px solid #0a2e16; border-radius: 10px;
+        box-shadow: 0 6px 0 #0a2e16, 0 12px 26px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,255,255,.55), 0 0 26px rgba(70,255,122,.28);
+      }
+      .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #0a2e16, 0 6px 14px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.4); }
+      .big-btn.on { background: linear-gradient(180deg, #ffd98a 0%, var(--amber) 45%, #c07f10 100%); border-color: #3a2703; box-shadow: 0 6px 0 #3a2703, 0 12px 26px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,255,255,.55), 0 0 26px rgba(255,182,46,.3); }
+      .mini-btn {
+        min-height: 44px; padding: 8px 14px; cursor: pointer;
+        font-family: "Orbitron", sans-serif; font-weight: 700; letter-spacing: .08em; font-size: 13px;
+        text-transform: uppercase; color: var(--ink);
+        background: linear-gradient(180deg, #4a5055, #2e3236);
+        border: 1px solid rgba(0,0,0,.7); border-radius: 8px;
+        box-shadow: 0 3px 0 rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.25);
+      }
+      .mini-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.6); }
+      .mini-btn.on { color: #06130a; background: linear-gradient(180deg, #8dffb0, var(--phosphor)); border-color: #0a2e16; }
+      .well { background: var(--well); border: 1px solid rgba(0,0,0,.8); border-radius: 8px;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), inset 0 4px 18px rgba(0,0,0,.85);
+        padding: 14px 16px; margin: 16px auto 0; max-width: 960px; }
+      .well h2 { font-family: "Orbitron", sans-serif; font-size: 14px; font-weight: 700;
+        letter-spacing: .25em; text-transform: uppercase; color: var(--cyan);
+        margin: 0 0 10px; text-shadow: 0 0 10px rgba(87,230,255,.35); }
+      .line { font-size: 15px; line-height: 1.55; color: var(--ink); word-wrap: break-word; }
+      .line .k { color: var(--ink-dim); letter-spacing: .06em; }
+      .big { color: var(--phosphor); }
+      .near { color: var(--amber); }
+      .alert-line { color: var(--red); font-weight: bold; }
+      .note { color: var(--ink-dim); font-size: 13px; line-height: 1.5; }
+      .hidden { display: none; }
+      ol.contacts, ul.log, ul.plain { margin: 6px 0 0; padding-left: 26px; }
+      ol.contacts li, ul.log li, ul.plain li { font-size: 14px; line-height: 1.6; color: var(--ink); }
+      .sweep-wrap { text-align: center; }
+      canvas#sweep { width: min(520px, 92vw); height: auto; aspect-ratio: 1; }
+      .roads td, .roads th { font-size: 13.5px; line-height: 1.5; padding: 5px 8px; vertical-align: top; text-align: left; }
+      .roads th { color: var(--cyan); font-family: "Orbitron", sans-serif; font-size: 11.5px; letter-spacing: .15em; text-transform: uppercase; }
+      table.roads { border-collapse: collapse; width: 100%; }
+      .roads tr { border-bottom: 1px solid rgba(255,255,255,.07); }
+      .ask-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+      .ask-row input { flex: 1 1 240px; min-height: 46px; padding: 10px 12px; font-size: 16px;
+        font-family: "Share Tech Mono", monospace; color: var(--ink);
+        background: #0a0f0c; border: 1px solid rgba(70,255,122,.35); border-radius: 8px; }
+      footer { max-width: 960px; margin: 14px auto 0; text-align: center;
+        color: var(--ink-dim); font-size: 12px; line-height: 1.6; letter-spacing: .05em; }
+    </style>
+  </head>
+  <body>
+    <div class="chassis">
+      <div class="screw tl"></div><div class="screw tr"></div>
+      <div class="screw bl"></div><div class="screw br"></div>
+
+      <div class="plate">
+        <div class="brand">AARPOTECH</div>
+        <img src="icon-drone.svg" alt="" width="54" height="54" style="margin-top:8px;opacity:.92" />
+        <h1>No Fly Zone 2027</h1>
+        <div class="byline">by Captain Rick</div>
+        <div class="sub">Captain Rick's drone detector &middot; sky watch &middot; detection only</div>
+        <div class="sub" style="color:var(--amber);letter-spacing:.06em;text-transform:none;font-size:14px">&ldquo;Captain Rick's drone detector — the only one in the world.&rdquo;</div>
+        <div class="sub">Portable &middot; $59 straight — shared with the world.</div>
+        <div class="status"><span id="lamp" class="lamp"></span><span id="status">STANDBY — STAN IS ON THE BRIDGE. PRESS START SKY WATCH.</span></div>
+      </div>
+
+      <figure class="cover">
+        <img src="no-fly-zone-2027-cover.jpg" alt="Captain Rick action figure on the SS Doober bridge, Earth in the window" />
+        <figcaption>&ldquo;the Captain looking out the spaceship's window while the ship scans for drones.&rdquo; — Captain Rick</figcaption>
+      </figure>
+
+      <div class="btn-row">
+        <button id="watchBtn" class="big-btn" type="button">Start Sky Watch</button>
+      </div>
+      <div class="btn-row">
+        <button id="soundBtn" class="mini-btn on" type="button">Sound: On</button>
+        <button id="ambBtn" class="mini-btn" type="button">Ambience: Off</button>
+        <!--STAN-CONTROL-START--><button id="voiceBtn" class="mini-btn on" type="button">Stan's Voice: On</button><!--STAN-CONTROL-END-->
+      </div>
+
+      <section class="well">
+        <h2>The Roads — What This Device Truly Hears</h2>
+        <table class="roads">
+          <tr><th>Road</th><th>What it hears</th><th>On this device</th></tr>
+          <tr><td>ADS-B FEED</td><td>Airliners and manned aircraft broadcasting their position, read live from the free adsb.lol open-data feed. The longest ear of all: off a dongle's own antenna, ADS-B carries 100+ miles.</td><td id="roadAdsb">Not tried yet — the watch tries it.</td></tr>
+          <tr><td>REMOTE ID</td><td>A drone's own broadcast (ASTM F3411): its ID, position, height, speed, and its pilot's station — over Bluetooth and Wi-Fi. Short by design: phone-class ears hear it at hundreds of meters; nobody's Remote ID ear hears across a county, and any program claiming that is lying.</td><td id="roadRid">See the Remote ID deck below — it says plainly what this browser can and cannot hear.</td></tr>
+          <tr><td>WI-FI DETECTOR</td><td>The air's networks: drone access points and drone-shaped names/vendor prefixes. Full scan rides the Python program (Linux/Windows) and native Android — no web page can scan Wi-Fi.</td><td id="roadWifi">Browser road: NONE — no web API lists nearby Wi-Fi. This panel will never fake a scan.</td></tr>
+          <tr><td>SDR EARS (OPTIONAL)</td><td>An RTL-SDR class dongle hears raw radio: 1090&nbsp;MHz ADS-B off your own antenna via dump1090. An add-on, never a requirement — she runs her full watch without it.</td><td id="roadSdr">Dongle road rides the desktop Python program. A web page cannot drive a USB dongle.</td></tr>
+          <tr><td>CAMERA SENSE</td><td>The one sense that sees a drone broadcasting nothing at all — a camera that tells drones from birds and aircraft (the mainship pattern, Apache-2.0). A native/desktop road; this panel names it aboard as a road, and does not pretend a web page runs it.</td><td id="roadCam">Pattern aboard — native road, not run by this page.</td></tr>
+          <tr><td>NODE EARS</td><td>Cheap ESP32 receiver nodes out in the field (the Drone Mesh Mapper pattern, MIT) hear Remote ID and relay it in; her Python program fuses node detections into the one picture: <span class="big">--nodes node-export.json</span>.</td><td id="roadNode">Fusion road rides the Python program.</td></tr>
+        </table>
+      </section>
+
+      <section class="well sweep-wrap">
+        <h2><img src="icon-radar-sweep.svg" alt="" width="20" height="20" style="vertical-align:-3px" /> Sky Sweep — 25 Nautical Miles Around Home</h2>
+        <canvas id="sweep" width="520" height="520"></canvas>
+        <div class="note">Home: Lansing/Holt, MI (42.6915, &minus;84.5484). Blips are real feed contacts, plotted by the bearing and distance the feed itself reports. Gold = inside 5 nm and low. Red ring flash = approach alert.</div>
+      </section>
+
+      <section class="well sweep-wrap">
+        <h2>Chart Map — The Same Sky, Plotted</h2>
+        <canvas id="map" width="520" height="520"></canvas>
+        <div class="note">The map works with the sweep: every contact the radar finds is plotted here by its true position — home at the center, north up, grid squares 5 nm, chart edge 25 nm out. Radar finds them, the map places them, the sniffer hears them, the aviation ID database names them. Drone contacts decoded from Remote ID plot under their aviation ID. A Bluetooth hearing with no decoded position is NOT plotted as a position — it stands in the sniffer list, honestly unplaced.</div>
+      </section>
+
+      <section class="well">
+        <h2>Contacts</h2>
+        <div id="contactsBody"><div class="line note">No sweep yet. Press START SKY WATCH and Stan will call what he finds.</div></div>
+      </section>
+
+      <!--STAN-START-->
+      <section class="well">
+        <h2>Stan 1000 — Ship's Computer, Lead Spokesman</h2>
+        <div class="line"><span class="k">STAN SAYS:</span> <span id="stanSays">Captain. Stan here — serial 001, on the bridge of the SS Doober. My brain rides in this watch, merged from my master copy, and I'll call every contact I see. Ask me about the sky, the roads, or the watch itself.</span></div>
+        <div class="ask-row">
+          <input id="askBox" type="text" placeholder="Ask Stan&hellip;" autocomplete="off" />
+          <button id="askBtn" class="mini-btn" type="button">Ask Stan</button>
+        </div>
+        <div class="note">Stan answers from his own brain bank aboard (stanley-brain.js). What he doesn't know, he says so — and it goes out through the Navigational Chart ashore, not from this panel.</div>
+      </section>
+      <!--STAN-END-->
+
+      <section class="well">
+        <h2>FAA Remote ID — The Drone's Own Voice</h2>
+        <div class="line">FAA Remote ID is a named, first-class feed in this watch's network. A compliant drone broadcasts its aviation ID the whole flight: who it is, where it is, how high, how fast, and where its pilot stands. It rides Wi-Fi and Bluetooth broadcasts — <strong>the Wi-Fi radio is the antenna that hears it</strong> — and only a receiver <em>near the drone</em> can hear it; there is no internet road to it. OpenDroneID (Apache-2.0) is the decoder aboard. Every drone contact carries its ID, and the FAA's own lookup road rides as a link, never stored data: <a href="https://uasdoc.faa.gov/" target="_blank" rel="noopener" style="color:var(--cyan)">FAA UAS Declaration of Compliance lookup — uasdoc.faa.gov</a> (verified live, Dec 23 2026).</div>
+        <div class="btn-row" style="justify-content:flex-start;margin-left:0">
+          <button id="ridBtn" class="mini-btn" type="button">Listen for Remote ID (Bluetooth)</button>
+        </div>
+        <div id="ridBody"><div class="line note">Not listening yet.</div></div>
+        <div class="note" style="margin-top:8px">Honest labels: Chrome on Android/desktop offers a Bluetooth LE scan road (behind a browser flag on some builds) — where it exists, this button truly listens for the Remote ID service (0xFFFA) and lists every transmitter it hears, with signal strength. iPhone Safari offers NO Bluetooth scan to web pages, and NO browser can hear the Wi-Fi half of Remote ID. The full decode — ID, position, pilot — rides the native road: the open-source OpenDroneID receiver on Android (Apache-2.0). A heard transmitter is a flag to look up, never a proof: verify with your own eyes, the way the OpenDroneID project itself instructs.</div>
+      </section>
+
+      <section class="well">
+        <h2>Wi-Fi Detector — Watching the Air's Networks</h2>
+        <div class="line">Drones announce themselves on Wi-Fi: the drone's own access point, its maker's vendor prefix in the MAC address (the very fingerprint Samy Kamkar's SkyJack hunted by), and Remote ID Wi-Fi broadcasts. This instrument watches for the drone-shaped ones.</div>
+        <div class="line" style="margin-top:8px"><span class="k">ON THIS DEVICE:</span> <span id="wifiDeviceLine">A web page cannot scan Wi-Fi — no browser API exists, on any phone or computer. This deck will not pretend otherwise.</span></div>
+        <div class="line" style="margin-top:8px"><span class="k">WHERE SHE TRULY HEARS:</span> the Python program in this package scans the air for real on Linux (nmcli / iwlist) and Windows (netsh) — run <span class="big">python3 no_fly_zone_2027.py --wifi</span>. On Android, native receivers hear the Wi-Fi Remote ID beacons themselves.</div>
+        <div class="line" style="margin-top:8px"><span class="k">THE WATCH LIST</span> (a match is a flag to look — a name is not a proof):</div>
+        <ul class="plain" id="wifiWatchList"></ul>
+        <div class="line" style="margin-top:10px"><span class="k">DRONE OR PHONE?</span> — the detector's core trick, an explicit labeled readout on every signal a real ear hears:</div>
+        <ul class="plain">
+          <li><span class="big">DRONE — Remote ID</span>: its Wi-Fi beacons carry an ASTM F3411 broadcast; the decoder aboard names its ID and position.</li>
+          <li><span class="big">DRONE — DJI signature</span>: the DJI DroneID fingerprint — DJI MAC vendor prefix 60:60:1F or a DJI- network name (the Kismet / Sparrow-WiFi pattern, from the hunted shelf).</li>
+          <li><span class="big">DRONE — known maker fingerprint</span>: another maker's SSID / vendor-prefix fingerprint from the watch list.</li>
+          <li><span class="near">PHONE / OTHER — ordinary WiFi device</span>: everything else in the air.</li>
+        </ul>
+        <div class="note">The decoding needs a real Wi-Fi ear — a monitor-mode adapter, an ESP32 node, or an Android scan. This phone panel displays what the ear hears; a browser alone cannot scan Wi-Fi, and this deck never pretends it did. Where the Bluetooth road hears a drone, Stan calls the hit aloud — by its ID, when the broadcast carries it.</div>
+        <div class="line" style="margin-top:10px"><span class="k">SNIFFER CONTACTS</span> — what the ears aboard have fed the watch:</div>
+        <ul class="plain" id="snifferList"><li class="note">Nothing heard yet. The Bluetooth Remote ID listen (above) feeds this list; the Python program's Wi-Fi scan feeds its own report.</li></ul>
+      </section>
+
+      <section class="well">
+        <h2>SDR Ears — Optional Add-On, Never Required</h2>
+        <div class="line">Plug an RTL-SDR class dongle into a desktop running this package's Python program and her hearing widens: dump1090 pulls 1090&nbsp;MHz ADS-B straight off your own antenna — no feed, no internet. Run <span class="big">python3 no_fly_zone_2027.py --sdr</span> and she reports the dongle, the tools, and every aircraft your own antenna hears.</div>
+        <div class="note" style="margin-top:8px">No dongle? Nothing here goes dead and nothing is faked: the watch runs full on the feed, Remote ID, and Wi-Fi roads. The ears are an add-on, the way a telescope is an add-on to a lookout. A web page cannot drive a USB dongle; on Android the dongle road is a native-app road (USB-OTG).</div>
+      </section>
+
+      <section class="well">
+        <h2>Session Log</h2>
+        <ul class="log" id="logList"></ul>
+        <div class="btn-row" style="justify-content:flex-start;margin-left:0">
+          <button id="logBtn" class="mini-btn" type="button">Download the Log</button>
+        </div>
+        <div class="note">The log lives on this device only. Downloading saves it to your phone/computer — we keep no copy.</div>
+      </section>
+
+      <section class="well">
+        <h2>Her Own Diagnostic</h2>
+        <div class="btn-row" style="justify-content:flex-start;margin-left:0">
+          <button id="diagBtn" class="mini-btn" type="button">Run Self-Check</button>
+        </div>
+        <div id="diagBody"><div class="line note">She checks her own tools, links, and sensors and reports plainly — the in-house diagnostic, aboard every AARPOTECH program.</div></div>
+      </section>
+
+      <footer>
+        Home ground: Lansing/Holt, MI (42.6915, &minus;84.5484). Distances are counted from home.<br />
+        Data: ADS-B via adsb.lol open data (ODbL 1.0, attribution in CREDITS.txt) &middot; Remote ID per ASTM F3411.<br />
+        DETECTION ONLY: this watch detects, names, and reports aircraft. It never intercepts, jams, takes over, or touches another aircraft.<br />
+        Built off the drone work of Samy Kamkar (github.com/samyk) — the finding half of his lesson, none of the taking half.<br />
+        Face glyphs: Tabler Icons (MIT) &middot; radar-sweep by Lorc &amp; Delapouite, game-icons.net (CC BY 3.0). Full credits in CREDITS.txt.<br />
+        Architecture: the WarDragon pattern — many ears fused to one picture of maps and alerts, on DragonSync (Apache-2.0), the fusion brain we lawfully hold. The WarDragon sniffer core is closed and non-commercial: it is NOT aboard, was never downloaded, and her ears are our own code and the open roads. The SDR ear stays an optional dongle road.<br />
+        No Fly Zone 2027, by Captain Rick &middot; portable &middot; $59 straight &middot; AARPOTECH (est. 2002) &middot; Stan's brain merged one-way from the Stan 1000 master; his learning never travels.
+      </footer>
+    </div>
+    <!--STAN-SCRIPT-START--><script src="stanley-brain.js"></script><!--STAN-SCRIPT-END-->
+    <script>
+      "use strict";
+      // ================================================================
+      // NO FLY ZONE 2027 — panel logic. Our own code throughout.
+      // Roads: ADS-B feed (real), Remote ID Bluetooth listen (where
+      // the browser truly offers it), Wi-Fi + SDR decks that state
+      // their real roads plainly. Nothing simulated is ever dressed
+      // as a reading. Detection only.
+      // ================================================================
+      var HOME = { lat: 42.6915, lon: -84.5484 };
+      var HOME_NAME = "home (Lansing/Holt, MI)";
+      var RANGE_NM = 25;
+      var FEEDS = [
+        "https://api.adsb.lol/v2/point/" + HOME.lat + "/" + HOME.lon + "/" + RANGE_NM,
+        "https://opendata.adsb.fi/api/v3/lat/" + HOME.lat + "/lon/" + HOME.lon + "/dist/" + RANGE_NM
+      ];
+      var TYPE_NAMES = {
+        A21N: "Airbus A321neo", A20N: "Airbus A320neo", A319: "Airbus A319", A320: "Airbus A320",
+        A321: "Airbus A321", A332: "Airbus A330-200", A333: "Airbus A330-300", A359: "Airbus A350-900",
+        B38M: "Boeing 737 MAX 8", B39M: "Boeing 737 MAX 9", B737: "Boeing 737-700", B738: "Boeing 737-800",
+        B739: "Boeing 737-900", B763: "Boeing 767-300", B772: "Boeing 777-200", B77W: "Boeing 777-300ER",
+        B788: "Boeing 787-8", B789: "Boeing 787-9",
+        E75L: "Embraer 175 (long wing)", E75S: "Embraer 175 (short wing)", E170: "Embraer 170",
+        E190: "Embraer 190", E145: "Embraer ERJ-145", E135: "Embraer ERJ-135",
+        CRJ7: "Bombardier CRJ-700", CRJ9: "Bombardier CRJ-900", CRJ2: "Bombardier CRJ-200",
+        C172: "Cessna 172 Skyhawk", C208: "Cessna 208 Caravan", P28A: "Piper PA-28 Cherokee",
+        BE20: "Beechcraft King Air 200", PC12: "Pilatus PC-12", SR22: "Cirrus SR22",
+        H60: "Sikorsky H-60 Black Hawk", B06: "Bell 206 JetRanger", R44: "Robinson R44",
+        C130: "Lockheed C-130 Hercules", C17: "Boeing C-17 Globemaster III", K35R: "Boeing KC-135 Stratotanker"
+      };
+      var WIFI_WATCH = [
+        "DJI- drone networks (DJI drones fly their own Wi-Fi access point)",
+        "TELLO- networks (Ryze Tello)", "Parrot networks — ANAFI / BEBOP names and Parrot MAC vendor prefixes 90:03:B7, A0:14:3D",
+        "SKYDIO / AUTEL / YUNEEC maker networks", "Holy Stone / Potensic / Ruko / Snaptain drone networks",
+        "Remote ID Wi-Fi broadcasts (beacon / NAN service frames, ASTM F3411)"
+      ];
+
+      var lamp = document.getElementById("lamp");
+      var statusEl = document.getElementById("status");
+      var watchBtn = document.getElementById("watchBtn");
+      var contactsBody = document.getElementById("contactsBody");
+      var logList = document.getElementById("logList");
+      var canvas = document.getElementById("sweep");
+      var ctx = canvas.getContext("2d");
+
+      var watching = false, watchTimer = null, sweepAngle = 0, rafId = null;
+      var contacts = [];           // current ADS-B contacts
+      var ridHeard = {};           // Remote ID transmitters heard by Bluetooth
+      var approachSet = {};        // hex keys currently in approach state
+      var logLines = [];
+      var soundOn = true, ambOn = false, voiceOn = true;
+      var AC = null, ambNodes = null;
+
+      function setStatus(text, mode) {
+        statusEl.textContent = text;
+        lamp.className = "lamp" + (mode ? " " + mode : "");
+      }
+      function nowStr() {
+        var d = new Date();
+        function p(n) { return (n < 10 ? "0" : "") + n; }
+        return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+      }
+      function rssiMeter(dbm) {
+        // RSSI on the house peak meter (folded 2026-12-23, the Captain's
+        // meter doctrine): blocks for strength on a -100..-30 dBm scale,
+        // with the zone word beside them. Real heard values only.
+        dbm = Number(dbm);
+        if (isNaN(dbm)) return "";
+        var f = Math.max(0, Math.min(1, (dbm + 100) / 70));
+        var n = Math.round(f * 10);
+        var zone = dbm >= -55 ? "STRONG" : dbm >= -75 ? "FAIR" : "WEAK";
+        return "\u2588".repeat(n) + "\u00b7".repeat(10 - n) + " " + zone;
+      }
+      function log(line) {
+        logLines.push(nowStr() + "  " + line);
+        var li = document.createElement("li");
+        li.textContent = logLines[logLines.length - 1];
+        logList.appendChild(li);
+      }
+
+      // ---------- sounds: everything clicks; our own WebAudio synth ----------
+      function audio() {
+        if (!AC) {
+          var Ctor = window.AudioContext || window.webkitAudioContext;
+          if (Ctor) AC = new Ctor();
+        }
+        if (AC && AC.state === "suspended") AC.resume();
+        return AC;
+      }
+      function blip(freq, dur, type, gain) {
+        if (!soundOn) return;
+        var ac = audio(); if (!ac) return;
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = type || "square"; o.frequency.value = freq;
+        g.gain.setValueAtTime(gain || 0.05, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+        o.connect(g); g.connect(ac.destination);
+        o.start(); o.stop(ac.currentTime + dur);
+      }
+      function sndClick() { blip(1400, 0.05, "square", 0.03); }
+      function sndPing() { blip(880, 0.35, "sine", 0.06); }
+      function sndAlert() { blip(520, 0.16, "square", 0.07); setTimeout(function () { blip(392, 0.22, "square", 0.07); }, 170); }
+      function sndChime() { blip(660, 0.2, "sine", 0.05); setTimeout(function () { blip(990, 0.3, "sine", 0.05); }, 120); }
+      function ambience(on) {
+        var ac = audio(); if (!ac) return;
+        if (on && !ambNodes) {
+          var o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+          o.type = "sine"; o.frequency.value = 55;
+          o2.type = "sine"; o2.frequency.value = 55.7;
+          g.gain.value = 0.018;
+          lfo.frequency.value = 0.07; lg.gain.value = 0.008;
+          lfo.connect(lg); lg.connect(g.gain);
+          o.connect(g); o2.connect(g); g.connect(ac.destination);
+          o.start(); o2.start(); lfo.start();
+          ambNodes = { o: o, o2: o2, g: g, lfo: lfo };
+        } else if (!on && ambNodes) {
+          try { ambNodes.o.stop(); ambNodes.o2.stop(); ambNodes.lfo.stop(); } catch (e) {}
+          ambNodes = null;
+        }
+      }
+
+      /*STAN-JS-START*/
+      // ---------- Stan: spokesman + brain (merged from Stan 1000) ----------
+      var STAN_WATCH_BANK = [
+        [["who are you", "your name", "serial"], "Stan. Stan 1000 — serial 001, first of my line. Ship's computer of the SS Doober, and the voice of this watch. My brain rides in her, merged from my master copy; what I learn stays mine."],
+        [["remote id"], "Remote ID is the drone's own broadcast — ASTM F3411. The drone itself calls out its ID, its position, its height and speed, and where its pilot stands, over Bluetooth and Wi-Fi. Short range: you hear it by being near it, the way you'd hear a voice across a field."],
+        [["ads-b", "adsb"], "ADS-B is the big aircraft's broadcast — airliners call out who they are and where they are, and ground stations gather it. This watch reads it live from the adsb.lol open-data feed. Most drones don't carry ADS-B, Captain — that's why the watch has more than one road."],
+        [["wi-fi", "wifi"], "The Wi-Fi detector watches the air's networks. Drones fly their own access points, their makers' names sit in the MAC vendor prefixes — Samy Kamkar found his targets by exactly those fingerprints. A web page can't scan Wi-Fi; the Python program in this package can, on Linux and Windows, and I'll tell you true which road you're on."],
+        [["sdr", "dongle", "rtl"], "The SDR ears are an optional add-on — an RTL-SDR dongle on a desktop, pulling 1090 megahertz ADS-B off your own antenna through dump1090. She runs her full watch without them. With them, her hearing widens and the face says so."],
+        [["samy", "kamkar", "skyjack"], "Samy Kamkar — the Captain's friend, the man who opened GM's cars and garage doors, and whose SkyJack in 2013 showed the world a drone can be found by the signals it can't help giving off. We took the finding half of his lesson aboard, Captain. The taking half stayed on the shelf — this watch only ever listens."],
+        [["jam", "take over", "takeover", "hack", "shoot"], "No, Captain. Detection only — that's the law of this build, and I keep it. She detects, names, and reports. She never intercepts, jams, takes over, or touches another aircraft."],
+        [["drone"], "If it's a drone near home, its road is Remote ID or its Wi-Fi fingerprint — look to those decks. If it's in the ADS-B contacts, it's a manned aircraft or a big bird with a transponder. I'll call every contact I see, either way."],
+        [["price", "cost", "buy"], "Pricing is the Captain's word, not mine, Captain. I present the watch; he names her terms ashore."]
+      ];
+      function stanSay(text, speak) {
+        var el = document.getElementById("stanSays");
+        if (el) el.textContent = text;
+        log("STAN: " + text);
+        if (speak !== false && voiceOn && window.speechSynthesis) {
+          try {
+            var u = new SpeechSynthesisUtterance(text);
+            u.rate = 1.0;
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        }
+      }
+      function stanAnswer(q) {
+        var s = " " + q.toLowerCase() + " ";
+        var i, j, bank = STAN_WATCH_BANK;
+        for (i = 0; i < bank.length; i++)
+          for (j = 0; j < bank[i][0].length; j++)
+            if (s.indexOf(bank[i][0][j]) >= 0) return bank[i][1];
+        if (window.STANLEY_BANK) {
+          bank = window.STANLEY_BANK;
+          for (i = 0; i < bank.length; i++)
+            for (j = 0; j < bank[i][0].length; j++)
+              if (s.indexOf(" " + bank[i][0][j] + " ") >= 0 || s.indexOf(bank[i][0][j]) >= 0) return bank[i][1];
+        }
+        return "That one's beyond my aboard bank, Captain. Ashore it goes out through the Navigational Chart — I won't invent an answer on this watch.";
+      }
+
+      /*STAN-JS-END*/
+      // ---------- ADS-B contacts ----------
+      function typeName(code) {
+        if (!code) return "type not broadcast";
+        return TYPE_NAMES[code] || ("type " + code + " (as broadcast)");
+      }
+      function fmtNum(n) { return n.toLocaleString("en-US"); }
+      function fmtContact(c) {
+        var alt = c.onGround ? "on the ground" : (c.altFt !== null ? fmtNum(c.altFt) + " ft" : "altitude not broadcast");
+        var gs = c.gsKt !== null ? Math.round(c.gsKt) + " kt" : "speed not broadcast";
+        var trk = c.track !== null ? "heading " + Math.round(c.track) + "\u00B0" : "heading not broadcast";
+        return c.flight + " \u2014 " + c.reg + " \u2014 " + typeName(c.typeCode) + " \u2014 " +
+               c.dstNm.toFixed(1) + " nm out, bearing " + Math.round(c.bearing) + "\u00B0 \u2014 " +
+               alt + " \u2014 " + gs + " \u2014 " + trk;
+      }
+      function isApproach(c) {
+        return !c.onGround && c.altFt !== null && c.dstNm <= 5 && c.altFt < 3000;
+      }
+      function parseContacts(data) {
+        var out = [], ac = (data && data.ac) || [];
+        for (var i = 0; i < ac.length; i++) {
+          var a = ac[i];
+          if (a.lat === undefined || a.lon === undefined) continue;
+          var alt = a.alt_baro, altFt = null, onGround = false;
+          if (alt === "ground") { altFt = 0; onGround = true; }
+          else if (typeof alt === "number") altFt = alt;
+          var dst = (typeof a.dst === "number") ? a.dst : null;
+          var dir = (typeof a.dir === "number") ? a.dir : null;
+          if (dst === null || dir === null) {
+            // compute from position — our own haversine/bearing
+            var p1 = HOME.lat * Math.PI / 180, p2 = a.lat * Math.PI / 180;
+            var dp = (a.lat - HOME.lat) * Math.PI / 180, dl = (a.lon - HOME.lon) * Math.PI / 180;
+            var h = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+            var mi = 2 * 3958.8 * Math.asin(Math.sqrt(h));
+            if (dst === null) dst = mi / 1.15078;
+            if (dir === null) {
+              var x = Math.sin(dl) * Math.cos(p2);
+              var y = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+              dir = (Math.atan2(x, y) * 180 / Math.PI + 360) % 360;
+            }
+          }
+          out.push({
+            hex: a.hex || (a.flight || "contact"),
+            flight: (a.flight || "").replace(/\s+$/, "") || "no callsign broadcast",
+            reg: a.r || "no registration broadcast",
+            typeCode: a.t || null,
+            altFt: altFt, onGround: onGround,
+            gsKt: (typeof a.gs === "number") ? a.gs : null,
+            track: (typeof a.track === "number") ? a.track : null,
+            dstNm: dst, bearing: dir, lat: a.lat, lon: a.lon
+          });
+        }
+        out.sort(function (x, y) { return x.dstNm - y.dstNm; });
+        return out;
+      }
+      function renderContacts() {
+        contactsBody.innerHTML = "";
+        if (!contacts.length) {
+          var d = document.createElement("div");
+          d.className = "line note";
+          d.textContent = "The feed answered and the sky inside 25 nm reads empty this pass. Stan keeps watching.";
+          contactsBody.appendChild(d);
+          return;
+        }
+        var head = document.createElement("div");
+        head.className = "line";
+        head.innerHTML = "";
+        var hk = document.createElement("span"); hk.className = "k"; hk.textContent = "FEED COUNT: ";
+        head.appendChild(hk);
+        head.appendChild(document.createTextNode(contacts.length + " aircraft within " + RANGE_NM + " nm of " + HOME_NAME + "."));
+        contactsBody.appendChild(head);
+        var ol = document.createElement("ol"); ol.className = "contacts";
+        for (var i = 0; i < contacts.length; i++) {
+          var c = contacts[i], li = document.createElement("li");
+          li.textContent = fmtContact(c);
+          if (isApproach(c)) li.className = "alert-line";
+          ol.appendChild(li);
+        }
+        contactsBody.appendChild(ol);
+      }
+      function tryFeed(idx) {
+        if (idx >= FEEDS.length) return Promise.reject(new Error("all feeds failed"));
+        return fetch(FEEDS[idx]).then(function (r) {
+          if (!r.ok) throw new Error("feed HTTP " + r.status);
+          return r.json();
+        }).catch(function () { return tryFeed(idx + 1); });
+      }
+      function runSweep() {
+        setStatus("READING THE SKY\u2026", "busy");
+        tryFeed(0).then(function (data) {
+          var before = {};
+          for (var i = 0; i < contacts.length; i++) before[contacts[i].hex] = true;
+          contacts = parseContacts(data);
+          document.getElementById("roadAdsb").textContent =
+            "LIVE — the feed answered from this browser; " + contacts.length + " contacts this pass.";
+          renderContacts();
+          sndPing();
+          var newCount = 0;
+          for (var j = 0; j < contacts.length; j++) {
+            var c = contacts[j];
+            if (!before[c.hex]) {
+              newCount++;
+              log("NEW CONTACT: " + fmtContact(c));
+            }
+            var key = c.hex, ap = isApproach(c);
+            if (ap && !approachSet[key]) {
+              approachSet[key] = true;
+              sndAlert();
+              log("APPROACH ALERT: " + fmtContact(c));
+              stanSay("Approach contact, Captain. " + c.flight + ", " + c.dstNm.toFixed(1) +
+                      " nautical miles out, bearing " + Math.round(c.bearing) + ", at " +
+                      fmtNum(c.altFt) + " feet. Low and close — worth your eyes on the sky.");
+            } else if (!ap && approachSet[key]) {
+              approachSet[key] = false;
+            }
+          }
+          setStatus("WATCHING — " + contacts.length + " CONTACTS — " + nowStr(), "live");
+          if (newCount && !approachSet.length) log(newCount + " new contact(s) this pass.");
+        }).catch(function () {
+          document.getElementById("roadAdsb").textContent =
+            "The feed could not be read from this browser (the feeds send no cross-origin permission to web pages). Nothing was counted and nothing was faked.";
+          contactsBody.innerHTML = "";
+          var d = document.createElement("div");
+          d.className = "line note";
+          d.textContent = "This browser was blocked from the ADS-B feed. The Python program in this package reads the same feed live \u2014 run: python3 no_fly_zone_2027.py \u2014 or open this panel where the feed is reachable. Stan will not dress a blocked feed as an empty sky.";
+          contactsBody.appendChild(d);
+          setStatus("FEED BLOCKED FROM THIS BROWSER — SEE CONTACTS", "err");
+          log("ADS-B feed blocked from this browser; plain note posted, no numbers invented.");
+        });
+      }
+
+      // ---------- sweep drawing ----------
+      function drawSweep() {
+        var W = canvas.width, H = canvas.height, cx = W / 2, cy = H / 2, R = W / 2 - 8;
+        ctx.fillStyle = "#050807"; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "rgba(70,255,122,.28)"; ctx.lineWidth = 1;
+        for (var r = 1; r <= 5; r++) {
+          ctx.beginPath(); ctx.arc(cx, cy, R * r / 5, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
+        ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+        ctx.fillStyle = "rgba(126,138,131,.9)"; ctx.font = "11px 'Share Tech Mono', monospace";
+        ctx.fillText("N", cx - 3, cy - R + 12);
+        ctx.fillText("25 nm", cx + R - 40, cy - 4);
+        // sweep arm + trail
+        for (var t = 0; t < 26; t++) {
+          var a = sweepAngle - t * 0.012;
+          ctx.strokeStyle = "rgba(70,255,122," + (0.5 * (1 - t / 26)) + ")";
+          ctx.beginPath(); ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + R * Math.sin(a), cy - R * Math.cos(a)); ctx.stroke();
+        }
+        // contacts
+        for (var i = 0; i < contacts.length; i++) {
+          var c = contacts[i];
+          if (c.dstNm > RANGE_NM) continue;
+          var brg = c.bearing * Math.PI / 180;
+          var rr = R * c.dstNm / RANGE_NM;
+          var x = cx + rr * Math.sin(brg), y = cy - rr * Math.cos(brg);
+          var ap = isApproach(c);
+          ctx.fillStyle = ap ? "#ffb62e" : "#46ff7a";
+          ctx.beginPath(); ctx.arc(x, y, ap ? 5 : 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(200,210,204,.85)"; ctx.font = "10px 'Share Tech Mono', monospace";
+          ctx.fillText(c.flight, x + 7, y + 3);
+        }
+        // Remote ID transmitters heard: amber dots on the rim (no position
+        // is claimed for them — Bluetooth gives no bearing; rim = heard, near)
+        var ridKeys = Object.keys(ridHeard);
+        for (var k = 0; k < ridKeys.length; k++) {
+          var ang = (k * 2.39996); // golden angle spread — placement only, labeled in the deck
+          var rx = cx + (R - 14) * Math.sin(ang), ry = cy - (R - 14) * Math.cos(ang);
+          ctx.fillStyle = "#57e6ff";
+          ctx.beginPath(); ctx.arc(rx, ry, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        sweepAngle += 0.02;
+        drawMap();
+        rafId = requestAnimationFrame(drawSweep);
+      }
+
+      // ---------- the chart map: the same sky, plotted ----------
+      var mapCanvas = document.getElementById("map");
+      var mctx = mapCanvas.getContext("2d");
+      var droneContacts = {};  // aviation ID -> {lat, lon, id} decoded from Remote ID
+      function drawMap() {
+        var W = mapCanvas.width, H = mapCanvas.height;
+        mctx.fillStyle = "#060a09"; mctx.fillRect(0, 0, W, H);
+        // graticule: 5 nm squares over a 50 nm box centered on home
+        var nmPerPx = 50 / W;
+        mctx.strokeStyle = "rgba(87,230,255,.14)"; mctx.lineWidth = 1;
+        for (var g = 0; g <= 10; g++) {
+          mctx.beginPath(); mctx.moveTo(g * W / 10, 0); mctx.lineTo(g * W / 10, H); mctx.stroke();
+          mctx.beginPath(); mctx.moveTo(0, g * H / 10); mctx.lineTo(W, g * H / 10); mctx.stroke();
+        }
+        mctx.strokeStyle = "rgba(87,230,255,.35)";
+        mctx.beginPath(); mctx.arc(W / 2, H / 2, 25 / nmPerPx, 0, Math.PI * 2); mctx.stroke();
+        mctx.fillStyle = "rgba(126,138,131,.95)"; mctx.font = "11px 'Share Tech Mono', monospace";
+        mctx.fillText("N", W / 2 - 3, 14);
+        mctx.fillText("25 nm", W / 2 + 25 / nmPerPx - 38, H / 2 - 6);
+        mctx.fillText("LANSING / HOLT — HOME", W / 2 + 10, H / 2 + 16);
+        // home marker
+        mctx.fillStyle = "#e8f2ec";
+        mctx.beginPath(); mctx.arc(W / 2, H / 2, 3.5, 0, Math.PI * 2); mctx.fill();
+        function plot(lat, lon, color, label) {
+          if (lat === undefined || lon === undefined || lat === null || lon === null) return;
+          var dxNm = (lon - HOME.lon) * 69.05 * Math.cos(HOME.lat * Math.PI / 180) / 1.15078;
+          var dyNm = (lat - HOME.lat) * 69.05 / 1.15078;
+          var x = W / 2 + dxNm / nmPerPx, y = H / 2 - dyNm / nmPerPx;
+          if (x < 0 || x > W || y < 0 || y > H) return;
+          mctx.fillStyle = color;
+          mctx.beginPath(); mctx.arc(x, y, 4, 0, Math.PI * 2); mctx.fill();
+          mctx.fillStyle = "rgba(200,210,204,.9)"; mctx.font = "10px 'Share Tech Mono', monospace";
+          mctx.fillText(label, x + 7, y + 3);
+        }
+        for (var i = 0; i < contacts.length; i++) {
+          var c = contacts[i];
+          plot(c.lat, c.lon, isApproach(c) ? "#ffb62e" : "#46ff7a", c.flight);
+        }
+        for (var id in droneContacts) {
+          var d = droneContacts[id];
+          plot(d.lat, d.lon, "#57e6ff", "DRONE " + d.id);
+        }
+      }
+
+      // ---------- the aviation ID database: Remote ID decode ----------
+      // The same ASTM F3411 shapes as her Python decoder and the
+      // OpenDroneID core aboard: a pack (0xF1 header) of 25-byte
+      // messages. Type 0 = Basic ID (the aviation ID), 1 = Location.
+      function decodeOdidFromBytes(bytes) {
+        var out = { id: null, lat: null, lon: null };
+        var start = 0;
+        if (bytes.length && bytes[0] === 0x0D) start = 1; // ASTM app byte on BLE service data
+        var msgs = [];
+        if (bytes[start] === 0xF1 && bytes.length >= start + 3) {
+          var size = bytes[start + 2] || 25;
+          for (var i = start + 3; i + size <= bytes.length; i += size) msgs.push(bytes.slice(i, i + size));
+        } else if (bytes.length - start >= 25) {
+          msgs.push(bytes.slice(start, start + 25));
+        }
+        for (var m = 0; m < msgs.length; m++) {
+          var msg = msgs[m], type = msg[0] >> 4;
+          if (type === 0) {
+            var s = "";
+            for (var k = 2; k < 22; k++) { if (msg[k] === 0) break; s += String.fromCharCode(msg[k]); }
+            if (s) out.id = s.replace(/\s+$/, "");
+          } else if (type === 1) {
+            var latI = msg[5] | (msg[6] << 8) | (msg[7] << 16) | (msg[8] << 24);
+            var lonI = msg[9] | (msg[10] << 8) | (msg[11] << 16) | (msg[12] << 24);
+            if (latI !== 0 || lonI !== 0) { out.lat = latI * 1e-7; out.lon = lonI * 1e-7; }
+          }
+        }
+        return out;
+      }
+
+      // ---------- Remote ID listen (Bluetooth road, where it truly exists) ----------
+      var ridBtn = document.getElementById("ridBtn");
+      var ridBody = document.getElementById("ridBody");
+      function ridLine(text, cls) {
+        var d = document.createElement("div");
+        d.className = "line" + (cls ? " " + cls : "");
+        d.textContent = text;
+        ridBody.appendChild(d);
+      }
+      ridBtn.addEventListener("click", function () {
+        sndClick();
+        ridBody.innerHTML = "";
+        if (!navigator.bluetooth || !navigator.bluetooth.requestLEScan) {
+          ridLine("This browser offers NO Bluetooth scan road to web pages — so this panel cannot hear Remote ID's Bluetooth half here. That is the honest state of this device, not a fault in the watch.", "near");
+          ridLine("Roads that truly hear it: Chrome on Android/desktop with the LE scan road enabled, or the native OpenDroneID receiver on Android (Apache-2.0). iPhone Safari: no web road — the native apps are the road.", "note");
+          document.getElementById("roadRid").textContent = "This browser: NO Bluetooth scan API. Remote ID is not hearable from this page — stated, not faked.";
+          log("Remote ID listen attempted: no Bluetooth scan API in this browser; plain note posted.");
+          return;
+        }
+        ridLine("Listening for the Remote ID service (0xFFFA) for 30 seconds\u2026 keep the drone in the open sky; Bluetooth is a near field.", "big");
+        document.getElementById("roadRid").textContent = "Listening now via this browser's Bluetooth LE scan road.";
+        var opts = { filters: [{ services: [0xFFFA] }], keepRepeatedDevices: true };
+        navigator.bluetooth.requestLEScan(opts).catch(function () {
+          return navigator.bluetooth.requestLEScan({ acceptAllAdvertisements: true, keepRepeatedDevices: true });
+        }).then(function (scan) {
+          navigator.bluetooth.addEventListener("advertisementreceived", function (ev) {
+            var id = ev.device && ev.device.id ? ev.device.id : "unknown transmitter";
+            var isRid = false;
+            try { isRid = ev.uuids && ev.uuids.indexOf(0xFFFA) >= 0; } catch (e) {}
+            if (!isRid && ev.serviceData && ev.serviceData.get) { try { isRid = !!ev.serviceData.get(0xFFFA); } catch (e2) {} }
+            if (!isRid) return;
+            if (!ridHeard[id]) {
+              ridHeard[id] = true;
+              sndChime();
+              // Try to NAME it: decode the aviation ID from the
+              // broadcast's own service data, where the browser
+              // hands it over (the aviation ID database at work).
+              var named = { id: null, lat: null, lon: null };
+              try {
+                if (ev.serviceData && ev.serviceData.get) {
+                  var dv = ev.serviceData.get(0xFFFA);
+                  if (dv) {
+                    var bytes = [];
+                    for (var bi = 0; bi < dv.byteLength; bi++) bytes.push(dv.getUint8(bi));
+                    named = decodeOdidFromBytes(bytes);
+                  }
+                }
+              } catch (e3) {}
+              var label = named.id ? ("DRONE — Remote ID " + named.id) : "Remote ID transmitter (ID not in the heard frame)";
+              log("SNIFFER CONTACT: " + label + " — RSSI " + ev.rssi + " dBm " + rssiMeter(ev.rssi));
+              var sl = document.getElementById("snifferList");
+              if (sl) {
+                if (sl.querySelector(".note")) sl.innerHTML = "";
+                var sli = document.createElement("li");
+                sli.textContent = label + " — signal " + ev.rssi + " dBm " + rssiMeter(ev.rssi) + " — verdict: DRONE — Remote ID" +
+                  (named.id ? " — FAA lookup: uasdoc.faa.gov" : "");
+                sl.appendChild(sli);
+              }
+              if (named.id && named.lat !== null) {
+                droneContacts[named.id] = { id: named.id, lat: named.lat, lon: named.lon };
+              }
+              ridLine("HEARD: " + label + " — signal " + ev.rssi + " dBm " + rssiMeter(ev.rssi) + "." +
+                (named.id ? " Named by its own broadcast; plotted on the chart map under its aviation ID." :
+                 " Its full message (ID, position, pilot) decodes on the native road; from this page we report the hearing, plainly."), "big");
+              stanSay(named.id ?
+                ("Drone contact, Captain. Remote ID " + named.id + " — broadcasting near us on the Bluetooth road. It's on the map under its own aviation ID. Eyes up.") :
+                "Remote ID contact, Captain. A drone is broadcasting near us — I heard its transmitter on the Bluetooth road. Eyes up.");
+            }
+          });
+          setTimeout(function () {
+            try { scan.stop(); } catch (e) {}
+            ridLine("Listening window closed. " + Object.keys(ridHeard).length + " Remote ID transmitter(s) heard in total this session.", "note");
+            document.getElementById("roadRid").textContent = "Listened via Bluetooth LE scan: " + Object.keys(ridHeard).length + " Remote ID transmitter(s) heard.";
+          }, 30000);
+        }).catch(function (err) {
+          ridLine("The Bluetooth scan could not start here (" + (err && err.name ? err.name : "error") + "). On many Chrome builds the LE scan road sits behind a browser flag (Web Bluetooth Scanning). The watch does not fake a hearing it did not make.", "near");
+          log("Remote ID Bluetooth scan failed to start: " + (err && err.message ? err.message : err));
+        });
+      });
+
+      // ---------- Wi-Fi watch list ----------
+      var wl = document.getElementById("wifiWatchList");
+      for (var w = 0; w < WIFI_WATCH.length; w++) {
+        var wli = document.createElement("li");
+        wli.textContent = WIFI_WATCH[w];
+        wl.appendChild(wli);
+      }
+
+      // ---------- controls ----------
+      watchBtn.addEventListener("click", function () {
+        sndClick();
+        if (!watching) {
+          watching = true;
+          watchBtn.textContent = "Stop Sky Watch";
+          watchBtn.className = "big-btn on";
+          log("Sky watch started.");
+          stanSay("The watch is on, Captain. All roads open that this device can open — I'll call what I see.");
+          runSweep();
+          watchTimer = setInterval(runSweep, 30000);
+        } else {
+          watching = false;
+          watchBtn.textContent = "Start Sky Watch";
+          watchBtn.className = "big-btn";
+          clearInterval(watchTimer);
+          setStatus("STANDBY — WATCH STOPPED", "");
+          log("Sky watch stopped.");
+        }
+      });
+      var soundBtn = document.getElementById("soundBtn");
+      soundBtn.addEventListener("click", function () {
+        soundOn = !soundOn;
+        soundBtn.textContent = "Sound: " + (soundOn ? "On" : "Off");
+        soundBtn.className = "mini-btn" + (soundOn ? " on" : "");
+        if (soundOn) sndClick();
+      });
+      var ambBtn = document.getElementById("ambBtn");
+      ambBtn.addEventListener("click", function () {
+        ambOn = !ambOn;
+        ambBtn.textContent = "Ambience: " + (ambOn ? "On" : "Off");
+        ambBtn.className = "mini-btn" + (ambOn ? " on" : "");
+        sndClick();
+        ambience(ambOn && soundOn);
+        log("Ambience " + (ambOn ? "on" : "off") + ".");
+      });
+      var voiceBtn = document.getElementById("voiceBtn");
+      if (voiceBtn) voiceBtn.addEventListener("click", function () {
+        voiceOn = !voiceOn;
+        voiceBtn.textContent = "Stan's Voice: " + (voiceOn ? "On" : "Off");
+        voiceBtn.className = "mini-btn" + (voiceOn ? " on" : "");
+        sndClick();
+        if (!voiceOn && window.speechSynthesis) window.speechSynthesis.cancel();
+      });
+      var askBtn = document.getElementById("askBtn");
+      var askBox = document.getElementById("askBox");
+      function doAsk() {
+        var q = askBox.value || "";
+        if (!q.replace(/\s/g, "")) return;
+        sndClick();
+        log("CAPTAIN ASKS STAN: " + q);
+        stanSay(stanAnswer(q));
+        askBox.value = "";
+      }
+      if (askBtn) askBtn.addEventListener("click", doAsk);
+      if (askBox) askBox.addEventListener("keydown", function (ev) { if (ev.key === "Enter") doAsk(); });
+
+      document.getElementById("logBtn").addEventListener("click", function () {
+        sndClick();
+        var text = "NO FLY ZONE 2027 — by Captain Rick — session log\n" +
+                   "Home: " + HOME_NAME + " (" + HOME.lat + ", " + HOME.lon + ")\n\n" +
+                   logLines.join("\n") + "\n";
+        var blob = new Blob([text], { type: "text/plain" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "no-fly-zone-2027-log.txt";
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+        log("Log downloaded to this device. We keep no copy.");
+      });
+
+      // ---------- her own diagnostic ----------
+      document.getElementById("diagBtn").addEventListener("click", function () {
+        sndClick();
+        var body = document.getElementById("diagBody");
+        body.innerHTML = "";
+        function row(k, v) {
+          var d = document.createElement("div"); d.className = "line";
+          var s = document.createElement("span"); s.className = "k"; s.textContent = k + " ";
+          d.appendChild(s); d.appendChild(document.createTextNode(v));
+          body.appendChild(d);
+        }
+        row("PANEL:", "No Fly Zone 2027 v1.0 — stand-alone build. Source readable in this file; nothing minified of ours.");
+        row("SOUND ENGINE:", (window.AudioContext || window.webkitAudioContext) ? "WebAudio aboard — clicks, pings, alerts, ambience synthesized in our own code." : "No WebAudio in this browser — buttons still work; the watch runs silent and says so.");
+        row("STAN'S VOICE:", window.speechSynthesis ? "Speech synthesis aboard." : "No speech synthesis in this browser — Stan's words ride the text line.");
+        /*__STAN_DIAG__*/row("STAN'S BRAIN:", window.STANLEY_BANK ? "Aboard — stanley-brain.js loaded (" + window.STANLEY_BANK.length + " bank entries), merged one-way from the Stan 1000 master." : "Brain file did not load — Stan's watch lines still run; his deep bank is ashore.");
+        row("ADS-B FEED:", "Roads tried in order: adsb.lol, then adsb.fi — both free, no key. A browser may block the cross-origin read; the Python program reads the same feeds directly.");
+        row("REMOTE ID:", (navigator.bluetooth && navigator.bluetooth.requestLEScan) ? "Bluetooth LE scan API PRESENT in this browser — the listen button truly listens." : "No Bluetooth LE scan API in this browser — Remote ID's Bluetooth half is not hearable from this page. Stated, not faked.");
+        row("WI-FI SCAN:", "No browser on any platform exposes Wi-Fi scanning to a page. The real scan rides the Python program (nmcli/iwlist/netsh) and native Android receivers.");
+        row("SDR EARS:", "Optional add-on. A page cannot drive a USB dongle; the desktop Python program detects the dongle and reads a running dump1090. Absence of a dongle dims nothing else.");
+        row("STORAGE:", "The watch stores nothing and sends nothing anywhere except the feed lookups themselves. The log is yours, on this device.");
+        log("Self-check run.");
+      });
+
+      log("No Fly Zone 2027 panel opened. Stan aboard. Detection only.");
+      drawSweep();
+    </script>
+  <!-- AARPOTECH LOAD METER — folded in 2026-12-23 under the Captain's load
+     doctrine: every application carries a load meter, green-yellow-red,
+     red when running flat-out. This one measures THIS panel's own load
+     on THIS device — animation frame time plus fetch round-trips, both
+     really measured here. Nothing simulated, nothing faked. -->
+<div id="aarpotech-load" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:rgba(10,14,20,.85);border:1px solid #3a4a5a;border-radius:8px;padding:6px 9px;font:11px/1.35 monospace;color:#cfe3ef;pointer-events:none">
+  <div style="letter-spacing:2px">LOAD <span id="aarpotech-load-pct">&mdash;</span></div>
+  <div id="aarpotech-load-bar" style="font-size:13px;letter-spacing:1px">&middot;&middot;&middot;&middot;&middot;&middot;&middot;&middot;&middot;&middot;&middot;&middot;&middot;&middot;&middot;&middot;&middot;&middot;&middot;&middot;</div>
+  <div id="aarpotech-load-sub" style="opacity:.75">frame &mdash; &middot; fetch &mdash;</div>
+</div>
+<script>
+(function () {
+  var frameMs = 16, fetchMs = 0, fetchN = 0, last = 0;
+  function raf(t) { if (last) frameMs = frameMs * 0.8 + (t - last) * 0.2; last = t; requestAnimationFrame(raf); }
+  requestAnimationFrame(raf);
+  if (window.fetch) {
+    var of = window.fetch.bind(window);
+    window.fetch = function () {
+      var t0 = performance.now(), args = arguments;
+      return of.apply(null, args).then(function (r) { fetchMs = performance.now() - t0; fetchN++; return r; },
+        function (e) { fetchMs = performance.now() - t0; fetchN++; throw e; });
+    };
+  }
+  function draw() {
+    var bar = document.getElementById("aarpotech-load-bar");
+    if (!bar) return;
+    var f = Math.max(0, Math.min(1, 0.65 * (frameMs / 50) + 0.35 * (fetchMs / 3000)));
+    var n = Math.round(f * 20), col = f >= 0.75 ? "#ff5347" : f >= 0.45 ? "#ffc93c" : "#3ddc74";
+    bar.innerHTML = '<span style="color:' + col + '">' + "\u2588".repeat(n) + '</span><span style="opacity:.35">' + "\u00b7".repeat(20 - n) + "</span>";
+    document.getElementById("aarpotech-load-pct").textContent = Math.round(f * 100) + "%";
+    document.getElementById("aarpotech-load-sub").textContent =
+      "frame " + frameMs.toFixed(0) + " ms \u00b7 fetch " + (fetchN ? Math.round(fetchMs) + " ms" : "\u2014");
+  }
+  setInterval(draw, 600);
+})();
+</script>
+</body>
+</html>

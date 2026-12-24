@@ -1,0 +1,82 @@
+NO FLY ZONE 2027 — by Captain Rick — CREDITS
+Everything borrowed, hunted, patterned, or credited, in one place.
+Full hunt report: drone-detector-hunt-report-dec23.txt (Dec 23, 2026).
+Materials shelf: materials/ in the build folder (139 MB as hunted);
+the compiled-in pieces below ride in this package.
+
+THE INSPIRATION
+- Samy Kamkar (github.com/samyk) — Rick's friend, the researcher who
+  opened GM cars and garage doors (RollJam / OpenSesame work) and
+  whose SkyJack (2013) showed the world a drone can be found by the
+  wireless fingerprints it cannot help giving off. No Fly Zone 2027
+  is built off that lesson — the FINDING half. The TAKING half
+  (SkyJack's deauthenticate-and-capture) is the opposite of Rick's
+  law and is rejected outright: SkyJack carries no license (all
+  rights reserved), was NOT downloaded for this build, and no line
+  of it rides here. Samy's name stays on the inspiration shelf for
+  the Wi-Fi-detection idea, which the clean projects below do
+  lawfully, by listening.
+
+COMPILED IN — CODE AND PARTS ABOARD
+- OpenDroneID Core C Library (opendroneid) — APACHE-2.0 — the
+  reference encode/decode library for ASTM F3411 Remote ID
+  messages. Her decoder heart: rides in remote-id-core/ with its
+  LICENSE. Her Python decoder implements the same standard's
+  published message shapes in our own code.
+- Face glyphs: Tabler Icons (MIT) — drone; game-icons.net
+  (CC BY 3.0, glyphs by Lorc & Delapouite) — radar-sweep,
+  delivery-drone. Lucide (ISC) icons were hunted and credited on
+  the materials shelf; the shipped face uses the two sets above.
+
+PATTERNS ABOARD — DESIGN LESSONS, OUR OWN CODE
+- DragonSync (alphafox02 / cemaxecuter) — APACHE-2.0 — the
+  WarDragon gateway: many detectors in, one clean picture out,
+  alerts fanned wide. Her ARCHITECTURE is the WarDragon pattern
+  and DragonSync is the fusion brain we lawfully hold. Its
+  sniffer core, droneid-go, is CLOSED (CEMAXECUTER LLC:
+  personal/non-commercial, no redistribution, source
+  unavailable) — NOT taken, never downloaded into this build.
+- dump3411 (Daniel Smith) — MIT — a Linux Remote ID receiver with
+  a live web dashboard: the standing-program pattern (detector +
+  screen in one box) her panel is worked around.
+- Drone Mesh Mapper (colonelpanichacks) — MIT — ESP32 Remote ID
+  ears relaying to a live web map: her node-ears road.
+- Aerodrome (Preston Peterson) — MIT — ADS-B dashboard fed by
+  aircraft.json: list-beside-radar, range rings, alert badges —
+  her ADS-B screen pattern.
+- RavenScope — MIT — WiFi RSSI sensing behind one self-contained
+  HTML dashboard: her WiFi-sensing road map and one-file screen
+  pattern.
+- mainship (Haarith) — APACHE-2.0 — camera drone detection
+  (detect and alert only, its own words): her camera-sense road.
+- OpenDroneID Receiver for Android (opendroneid) — APACHE-2.0 —
+  the working phone receiver (Bluetooth + WiFi NAN + WiFi Beacon):
+  the proof of what a phone-class road can truly hear, and the
+  contact-list screen pattern.
+
+PATTERN ONLY — GPL SHELVES (no code taken, none downloaded for
+the build; the road map is the lesson, our own code walks it):
+- Sparrow-WiFi (GPL-3.0), Kismet (GPLv2), tar1090 / dump1090
+  family (GPL), KrakenSDR passive radar (AGPL-3.0).
+
+DATA
+- ADS-B: adsb.lol open-data API — ODbL 1.0 (Open Database
+  License): reuse, including commercial, with attribution and
+  share-alike. Attribution: data © adsb.lol contributors.
+  Fallback feed: adsb.fi open data (personal-use terms noted;
+  used only as a read fallback). No key, no account, either way.
+- Remote ID message shapes: ASTM F3411 / ASD-STAN prEN 4709-002 —
+  public standards.
+- Aircraft type names: plain names for ICAO type codes, our own
+  table; anything unknown is reported by its code as broadcast.
+
+HER OWN PARTS
+- Panel, Python program, Wi-Fi detector, SDR road, fusion,
+  decoder, diagnostic, and build file: AARPOTECH's own code,
+  readable in this package (the house code rule — no black boxes).
+- Stan's brain: stanley-brain.js, Captain Rick's own Stanley
+  Do-Right bank, merged one-way from the Stan 1000 master.
+- Her cover: Captain Rick's own picture, sent by him for her —
+  the Captain on the SS Doober bridge, Earth in the window.
+
+UPDATE +0.1 — NOTES & CREDITS UPDATE, December 23, 2026: her compiled notes (COMPILED-NOTES.txt) folded into her papers. her papers record this as the +0.1 Notes & Credits Update (no version number stood on her papers to bump).
